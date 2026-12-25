@@ -335,6 +335,9 @@ func (b *Board) syncFromEngine() {
 			b.Stones[[2]int{x, y}] = White
 		}
 	}
+	if _, ok := b.Stones[b.lastMove]; !ok {
+		b.hasLast = false
+	}
 }
 
 func (b *Board) Undo() {
@@ -379,6 +382,11 @@ func (b *Board) PassWhite() {
 func (b *Board) Clear() {
 	b.Stones = make(map[[2]int]StoneColor)
 	b.gtp.Send("clear_board")
+	select {
+	case <-b.EngineCh:
+	default:
+	}
+	b.hasLast = false
 	b.bCaptures = 0
 	b.wCaptures = 0
 	b.history = nil
