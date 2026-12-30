@@ -96,4 +96,4 @@ Three themes are included:
 ## General
 
 * License: GPL-2.0
-* Version: 1.0.5
+* Version: 1.0.6
