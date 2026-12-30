@@ -20,6 +20,14 @@ func sdlInit() error {
 	return nil
 }
 
+func usableHeight() int {
+	var r C.SDL_Rect
+	if !C.SDL_GetDisplayUsableBounds(C.SDL_GetPrimaryDisplay(), &r) {
+		return 0
+	}
+	return int(r.h)
+}
+
 func sdlQuit() {
 	C.SDL_Quit()
 }
@@ -60,12 +68,13 @@ type Renderer struct {
 	r *C.SDL_Renderer
 }
 
-func createRenderer(w *Window) (*Renderer, error) {
+func createRenderer(w *Window, size int) (*Renderer, error) {
 	r := C.SDL_CreateRenderer(w.w, nil)
 	if r == nil {
 		return nil, fmt.Errorf("SDL_CreateRenderer: %s", C.GoString(C.SDL_GetError()))
 	}
 	C.SDL_SetRenderDrawBlendMode(r, C.SDL_BLENDMODE_BLEND)
+	C.SDL_SetRenderLogicalPresentation(r, C.int(size), C.int(size), C.SDL_LOGICAL_PRESENTATION_LETTERBOX)
 	return &Renderer{r: r}, nil
 }
 
@@ -162,15 +171,16 @@ type Event struct {
 	Button int // 1=left, 2=middle, 3=right
 }
 
-func pollEvent() (Event, bool) {
+func pollEvent(r *Renderer) (Event, bool) {
 	var ev C.SDL_Event
 	if C.SDL_PollEvent(&ev) {
-		return translateEvent(&ev), true
+		C.SDL_ConvertEventToRenderCoordinates(r.r, &ev)
+		return translateEvent(r, &ev), true
 	}
 	return Event{}, false
 }
 
-func translateEvent(ev *C.SDL_Event) Event {
+func translateEvent(r *Renderer, ev *C.SDL_Event) Event {
 	etype := *(*C.Uint32)(unsafe.Pointer(ev))
 	switch etype {
 	case C.SDL_EVENT_QUIT:
@@ -191,6 +201,7 @@ func translateEvent(ev *C.SDL_Event) Event {
 		C.SDL_EVENT_WINDOW_RESTORED:
 		var mx, my C.float
 		C.SDL_GetMouseState(&mx, &my)
+		C.SDL_RenderCoordinatesFromWindow(r.r, mx, my, &mx, &my)
 		return Event{Type: EventWindowEnter, MouseX: float32(mx), MouseY: float32(my)}
 	}
 	return Event{Type: EventNone}

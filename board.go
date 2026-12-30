@@ -650,11 +650,8 @@ func (b *Board) Status() {
 
 // GnuGoInfo prints engine name, version, and settings.
 func (b *Board) GnuGoInfo() {
-	fmt.Println("Name:", b.gtp.SendExtract("name"))
-	fmt.Println("Version:", b.gtp.SendExtract("version"))
-	fmt.Println("Protocol:", b.gtp.SendExtract("protocol_version"))
-	fmt.Println("Board size:", b.gtp.SendExtract("query_boardsize"))
-	fmt.Println("Komi:", b.gtp.SendExtract("get_komi"))
+	status("%s %s, board %s, komi %s", b.gtp.SendExtract("name"), b.gtp.SendExtract("version"),
+		b.gtp.SendExtract("query_boardsize"), b.gtp.SendExtract("get_komi"))
 }
 
 // Console enters an interactive GTP command mode reading from stdin.

@@ -26,6 +26,12 @@ func NewApp(boardSize int, filename string, winSize int, tiny bool) (*App, error
 	if err := sdlInit(); err != nil {
 		return nil, err
 	}
+	if h := usableHeight(); h > 0 && !tiny {
+		if boardSize == 19 {
+			winSize = h * 4 / 5
+		}
+		winSize = min(winSize, h*9/10)
+	}
 
 	title := "Monkeyjump Go"
 	if filename != "" {
@@ -38,7 +44,7 @@ func NewApp(boardSize int, filename string, winSize int, tiny bool) (*App, error
 		return nil, err
 	}
 
-	ren, err := createRenderer(win)
+	ren, err := createRenderer(win, winSize)
 	if err != nil {
 		win.Destroy()
 		sdlQuit()
@@ -152,7 +158,7 @@ func (a *App) Run() {
 
 		// Drain all pending events
 		for {
-			ev, ok := pollEvent()
+			ev, ok := pollEvent(a.renderer)
 			if !ok {
 				break
 			}

@@ -167,11 +167,10 @@ func (kb *Keybindings) loadDefaults() {
 	kb.Keys[ScancodeS] = Binding{Command: "savesgf", Args: []string{"saved.sgf"}}
 	kb.Keys[ScancodeL] = Binding{Command: "reloadsgf"}
 	kb.Keys[ScancodeN] = Binding{Command: "next"}
-	kb.Keys[ScancodeP] = Binding{Command: "passblack"}
+	kb.Keys[ScancodeO] = Binding{Command: "previous"}
 
 	// GnuGo commands
 	kb.Keys[ScancodeF1] = Binding{Command: "gnugoinfo"}
-	kb.Keys[ScancodeV] = Binding{Command: "showboard"}
 	kb.Keys[ScancodeKP0] = Binding{Command: "level", Args: []string{"0"}}
 	kb.Keys[Scancode1] = Binding{Command: "level", Args: []string{"1"}}
 	kb.Keys[Scancode2] = Binding{Command: "level", Args: []string{"2"}}
@@ -185,14 +184,11 @@ func (kb *Keybindings) loadDefaults() {
 	kb.Keys[Scancode0] = Binding{Command: "level", Args: []string{"10"}}
 	kb.Keys[ScancodeT] = Binding{Command: "time", Args: []string{"5", "0", "0"}}
 	kb.Keys[ScancodeY] = Binding{Command: "play100moves"}
-	kb.Keys[ScancodeO] = Binding{Command: "futurewhite"}
-	kb.Keys[ScancodeF2] = Binding{Command: "analyze"}
+	kb.Keys[ScancodeP] = Binding{Command: "analyze"}
 
 	// GTP commands
 	kb.Keys[ScancodeE] = Binding{Command: "gtp", Args: []string{"estimate_score"}}
 	kb.Keys[ScancodeF] = Binding{Command: "gtp", Args: []string{"final_score"}}
-	kb.Keys[ScancodeX] = Binding{Command: "multigtp", Args: []string{"move_probabilities"}}
-	kb.Keys[ScancodeF3] = Binding{Command: "multigtp", Args: []string{"show_dragons"}}
 
 	// Special functions
 	kb.Keys[ScancodeEscape] = Binding{Command: "quit", Args: []string{"0"}}
@@ -366,6 +362,12 @@ func (a *App) executeGTPBinding(b Binding, drawFn func()) {
 	case "gtp":
 		if len(b.Args) > 0 {
 			cmd := strings.Join(b.Args, " ")
+			if b.Args[0] == "final_score" || b.Args[0] == "estimate_score" {
+				status("Calculating the score...")
+				if drawFn != nil {
+					drawFn()
+				}
+			}
 			result := a.board.gtp.SendExtract(cmd)
 			switch b.Args[0] {
 			case "final_score":

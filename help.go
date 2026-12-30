@@ -38,7 +38,7 @@ func describe(command string, args []string) string {
 	case "playwhite":
 		return "Play white, GnuGo answers"
 	case "myplay":
-		return "Play " + arg + " yourself"
+		return "Pretty move as " + arg
 	case "gnugowhite":
 		return "GnuGo plays white"
 	case "gnugoblack":
@@ -54,21 +54,21 @@ func describe(command string, args []string) string {
 	case "passwhite":
 		return "Pass as white"
 	case "showlastmove":
-		return "Show the last move"
+		return "Go to the last move"
 	case "savesgf":
 		return "Save the game"
 	case "reloadsgf":
 		return "Load the saved game"
 	case "next":
-		return "Next move"
+		return "Step forward (saved game)"
 	case "previous":
-		return "Previous move"
+		return "Step back (saved game)"
 	case "level":
 		return "GnuGo strength"
 	case "play100moves":
 		return "GnuGo plays 100 moves"
 	case "analyze":
-		return "Analyze the position"
+		return "Pretty move, GnuGo answers"
 	case "gtp":
 		switch arg {
 		case "estimate_score":
@@ -76,6 +76,16 @@ func describe(command string, args []string) string {
 		case "final_score":
 			return "Final score"
 		}
+	case "gnugoinfo":
+		return "GnuGo version"
+	case "toggleillegal":
+		return "Illegal moves on/off"
+	case "time":
+		if len(args) > 0 {
+			return "Fast GnuGo (" + args[0] + " s per game)"
+		}
+	case "jumppos":
+		return "Jump to a star point"
 	case "quit":
 		return "Quit"
 	case "clear":
@@ -87,7 +97,7 @@ func describe(command string, args []string) string {
 	case "status":
 		return "Score and level"
 	case "newasblack":
-		return "New game as black"
+		return "New game at next level"
 	case "newaswhite":
 		return "New game as white"
 	}
@@ -172,7 +182,8 @@ func padRight(s string, n int) string {
 func newHelpPanel(confPath string, boardW int) *helpPanel {
 	h := &helpPanel{lines: helpLines(confPath), boardW: boardW}
 	h.scale = float32(max(1, boardW/450))
-	if p := helpSeenPath(); p != "" {
+	_, _, w, bh := h.box()
+	if p := helpSeenPath(); p != "" && max(w, bh) <= float32(boardW) {
 		if _, err := os.Stat(p); os.IsNotExist(err) {
 			h.open = true
 			if os.MkdirAll(filepath.Dir(p), 0o755) == nil {

@@ -42,7 +42,7 @@ go build
 |-----|--------|
 | Arrow keys | Move cursor |
 | Space | Play black + GnuGo responds as white |
-| Tab | My play (analyzer/engine) as white |
+| Tab | Pretty move as white |
 | Return | Ask GnuGo to play white |
 | m | Ask GnuGo to play black |
 | w | Place white stone (no response) |
@@ -50,26 +50,22 @@ go build
 | u | Undo |
 | a | Pass (black) |
 | z | Pass (white) |
-| g | Show last move |
-| v | Show board (text) |
+| g | Go to the last move |
 | e | Estimate score |
 | f | Final score |
-| n | Next move (SGF) |
-| p | Previous move (SGF) |
+| n | Step forward (saved game) |
+| o | Step back (saved game) |
+| p | Pretty move as black, GnuGo answers |
 | s | Save SGF |
 | l | Reload SGF |
 | i | Toggle illegal moves |
 | c | GTP console |
-| o | Show future white moves |
-| t | Set time (5s) |
-| x | Show move probabilities |
+| t | Fast GnuGo (5 s per game) |
 | y | Play 100 auto-moves |
 | Numpad 1-9 | Jump to board positions |
 | Numpad 0 | Set level 0 |
 | 1-9, 0 | Set GnuGo level (0=level 10) |
-| F1 | GnuGo engine info |
-| F2 | Analyze (liberty-based move suggestion) |
-| F3 | Show dragons |
+| F1 | GnuGo version |
 | F12 | Save screenshot (BMP) |
 | Backspace | Clear board |
 | q / Escape | Quit |
